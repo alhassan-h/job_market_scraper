@@ -1,0 +1,34 @@
+{
+  "pages_scraped": 1,
+  "extraction_start": "2026-02-11T20:00:09.821468",
+  "raw_records_extracted": 0,
+  "cleaned_records": 0,
+  "duplicates_removed": 0,
+  "job_type_distribution": {},
+  "experience_distribution": {},
+  "location_distribution": {},
+  "extraction_end": "2026-02-11T20:00:09.997946",
+  "output_files": {
+    "csv": "outputs\\jobs_20260211_200009.csv",
+    "json": "outputs\\jobs_20260211_200009.json",
+    "latest_csv": "outputs\\jobs.csv",
+    "latest_json": "outputs\\jobs.json",
+    "raw_json": "data\\raw\\jobs_raw_20260211_200009.json",
+    "processed_json": "data\\processed\\jobs_cleaned_20260211_200009.json"
+  },
+  "schema": {
+    "job_title": "Job title string",
+    "company_name": "Company name string",
+    "location": "Standardized location (Nigerian cities)",
+    "job_type": "remote/onsite/hybrid/unspecified",
+    "posting_date": "Date posted (YYYY-MM-DD)",
+    "application_deadline": "Application deadline (YYYY-MM-DD)",
+    "min_salary": "Minimum salary (NGN)",
+    "max_salary": "Maximum salary (NGN)",
+    "currency": "Currency code (NGN)",
+    "experience_level": "junior/mid/senior/lead/intern/unspecified",
+    "job_description": "Job description text (truncated)",
+    "apply_url": "Application URL",
+    "source_url": "Source job board URL"
+  }
+}
