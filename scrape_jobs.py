@@ -210,25 +210,25 @@ class JobScraperPipeline:
         json_data = self.cleaner.to_dict()
         
         with open(json_path, 'w', encoding='utf-8') as f:
-            json.dump(json_data, f, indent=2, ensure_ascii=False)
+            json.dump(json_data, f, indent=2, ensure_ascii=False, default=str)
         logger.info(f"Exported data to JSON: {json_path}")
         
         # Also update latest.json
         latest_json_path = os.path.join(output_dir, "jobs.json")
         with open(latest_json_path, 'w', encoding='utf-8') as f:
-            json.dump(json_data, f, indent=2, ensure_ascii=False)
+            json.dump(json_data, f, indent=2, ensure_ascii=False, default=str)
         logger.info(f"Updated latest JSON: {latest_json_path}")
         
         # Save raw data (uncleaned)
         raw_json_path = os.path.join(data_dir, "raw", f"jobs_raw_{timestamp}.json")
         with open(raw_json_path, 'w', encoding='utf-8') as f:
-            json.dump(self.raw_data, f, indent=2, ensure_ascii=False)
+            json.dump(self.raw_data, f, indent=2, ensure_ascii=False, default=str)
         logger.info(f"Saved raw data to: {raw_json_path}")
         
         # Save cleaned data
         processed_json_path = os.path.join(data_dir, "processed", f"jobs_cleaned_{timestamp}.json")
         with open(processed_json_path, 'w', encoding='utf-8') as f:
-            json.dump(json_data, f, indent=2, ensure_ascii=False)
+            json.dump(json_data, f, indent=2, ensure_ascii=False, default=str)
         logger.info(f"Saved cleaned data to: {processed_json_path}")
         
         # Generate and save metadata
@@ -261,13 +261,13 @@ class JobScraperPipeline:
         
         metadata_path = os.path.join(output_dir, f"metadata_{timestamp}.json")
         with open(metadata_path, 'w', encoding='utf-8') as f:
-            json.dump(self.metadata, f, indent=2, ensure_ascii=False)
+            json.dump(self.metadata, f, indent=2, ensure_ascii=False, default=str)
         logger.info(f"Saved metadata to: {metadata_path}")
         
         # Also update latest metadata
         latest_metadata_path = os.path.join(output_dir, "metadata.json")
         with open(latest_metadata_path, 'w', encoding='utf-8') as f:
-            json.dump(self.metadata, f, indent=2, ensure_ascii=False)
+            json.dump(self.metadata, f, indent=2, ensure_ascii=False, default=str)
         logger.info(f"Updated latest metadata: {latest_metadata_path}")
 
 

@@ -20,6 +20,15 @@ logger = logging.getLogger(__name__)
 # CSS Selectors for Nigerian job boards (configurable per site)
 SELECTORS = {
     "myjobmag": {
+        "job_listing": "li.job-list-li",
+        "job_title": "li.job-list-li ul li.job-info ul li.mag-b h2 a",
+        "company_name": "li.job-list-li ul li.job-info ul li.mag-b h2 a",
+        "location": "li.job-list-li ul li.job-info ul li.job-item ul li#job-date span a",
+        "posting_date": "li.job-list-li ul li.job-info ul li.job-item ul li#job-date",
+        "apply_url": "li.job-list-li ul li.job-info ul li.mag-b h2 a",
+        "description": "li.job-list-li ul li.job-info ul li.job-desc",
+    },
+    "myjobmag_old": {
         "job_listing": "article.job-card, div.job-card",
         "job_title": "h2 a, h3 a, .job-title a, .title a",
         "company_name": ".company .name, .company-name, .company span, [class*='company']",
@@ -74,6 +83,7 @@ def parse_date(date_str: str) -> Optional[str]:
         r"%b %d, %Y",
         r"%d %B %Y",
         r"%d %b %Y",
+        r"%d %B",
     ]
     
     # Handle relative dates
@@ -221,6 +231,7 @@ class JobExtractor:
         """
         self.selectors = SELECTORS.get(site_selectors, SELECTORS["generic"])
         self.soup = None
+        self.website_name = site_selectors or None
     
     def load_html(self, html_content: str):
         """
@@ -262,55 +273,49 @@ class JobExtractor:
             # Extract job title
             title_elem = listing.select_one(self.selectors["job_title"])
             if title_elem:
-                job["job_title"] = title_elem.get_text(strip=True)
+                # if it's 'myjobmag' the title and company name are together saparated by 'at'
+                if self.website_name == "myjobmag":
+                    job_title_and_company = title_elem.get_text(strip=True).split(" at ")
+                    
+                    # extract job title
+                    job["job_title"] = job_title_and_company[0]
+
+                    # extract company name
+                    job["company_name"] = job_title_and_company[1]
+                else:
+                    job["job_title"] = title_elem.get_text(strip=True)
+
                 # Get href if available
                 href = title_elem.get("href") or title_elem.find_parent("a")
                 if href:
-                    job["apply_url"] = href.get("href") if isinstance(href, str) else href.get("href")
+                    job["apply_url"] = href if isinstance(href, str) else href.get("href")
             
-            # Extract company name
-            company_elem = listing.select_one(self.selectors["company_name"])
-            if company_elem:
-                job["company_name"] = company_elem.get_text(strip=True)
+            # Extract company name if not already found
+            if not job["company_name"]:
+                company_elem = listing.select_one(self.selectors["company_name"])
+                if company_elem:
+                    job["company_name"] = company_elem.get_text(strip=True)
             
             # Extract location
             location_elem = listing.select_one(self.selectors["location"])
             if location_elem:
                 job["location"] = location_elem.get_text(strip=True)
             
-            # Extract job type
-            job_type_elem = listing.select_one(self.selectors["job_type"])
-            if job_type_elem:
-                job_type_raw = job_type_elem.get_text(strip=True)
-                job["job_type"] = parse_job_type(job_type_raw)
-            
             # Extract posting date
             date_elem = listing.select_one(self.selectors["posting_date"])
             if date_elem:
-                date_raw = date_elem.get_text(strip=True) or date_elem.get("datetime")
+                # get the date text without child elements (like the "a" tag for location)
+                date_raw = date_elem.find(text=True, recursive=False).strip()
+                # date_raw = date_elem.get_text(strip=True) or date_elem.get("datetime")
+                date_str = date_raw.strip()
+                current_year = datetime.now().year
+                
+                # Check if a 4-digit year exists
+                if not re.search(r"\b\d{4}\b", date_str):
+                    date_str = f"{date_str} {current_year}"
+
                 job["posting_date"] = parse_date(date_raw)
-            
-            # Extract application deadline
-            deadline_elem = listing.select_one(self.selectors["deadline"])
-            if deadline_elem:
-                deadline_raw = deadline_elem.get_text(strip=True)
-                job["application_deadline"] = parse_date(deadline_raw)
-            
-            # Extract salary
-            salary_elem = listing.select_one(self.selectors["salary"])
-            if salary_elem:
-                salary_raw = salary_elem.get_text(strip=True)
-                salary_data = parse_salary(salary_raw)
-                job["min_salary"] = salary_data["min_salary"]
-                job["max_salary"] = salary_data["max_salary"]
-                job["currency"] = salary_data["currency"]
-            
-            # Extract experience level
-            exp_elem = listing.select_one(self.selectors["experience"])
-            if exp_elem:
-                exp_raw = exp_elem.get_text(strip=True)
-                job["experience_level"] = parse_experience(exp_raw)
-            
+
             # Extract description (preview)
             desc_elem = listing.select_one(self.selectors["description"])
             if desc_elem:
@@ -323,6 +328,35 @@ class JobExtractor:
                     href = apply_elem.get("href")
                     if href:
                         job["apply_url"] = href
+
+            # Extract job type
+            # job_type_elem = listing.select_one(self.selectors["job_type"])
+            # if job_type_elem:
+            #     job_type_raw = job_type_elem.get_text(strip=True)
+            #     job["job_type"] = parse_job_type(job_type_raw)
+            
+            
+            # # Extract application deadline
+            # deadline_elem = listing.select_one(self.selectors["deadline"])
+            # if deadline_elem:
+            #     deadline_raw = deadline_elem.get_text(strip=True)
+            #     job["application_deadline"] = parse_date(deadline_raw)
+            
+            # # Extract salary
+            # salary_elem = listing.select_one(self.selectors["salary"])
+            # if salary_elem:
+            #     salary_raw = salary_elem.get_text(strip=True)
+            #     salary_data = parse_salary(salary_raw)
+            #     job["min_salary"] = salary_data["min_salary"]
+            #     job["max_salary"] = salary_data["max_salary"]
+            #     job["currency"] = salary_data["currency"]
+            
+            # # Extract experience level
+            # exp_elem = listing.select_one(self.selectors["experience"])
+            # if exp_elem:
+            #     exp_raw = exp_elem.get_text(strip=True)
+            #     job["experience_level"] = parse_experience(exp_raw)
+            
             
             # Validate essential fields
             if not job["job_title"] or not job["company_name"]:

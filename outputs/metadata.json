@@ -1,20 +1,32 @@
 {
   "pages_scraped": 1,
-  "extraction_start": "2026-02-11T20:00:09.821468",
-  "raw_records_extracted": 0,
-  "cleaned_records": 0,
+  "extraction_start": "2026-02-16T01:01:37.575523",
+  "raw_records_extracted": 25,
+  "cleaned_records": 25,
   "duplicates_removed": 0,
-  "job_type_distribution": {},
-  "experience_distribution": {},
-  "location_distribution": {},
-  "extraction_end": "2026-02-11T20:00:09.997946",
+  "job_type_distribution": {
+    "unspecified": 25
+  },
+  "experience_distribution": {
+    "unspecified": 25
+  },
+  "location_distribution": {
+    "Lagos": 14,
+    "Abuja": 4,
+    "Borno": 2,
+    "Ogun": 2,
+    "unspecified": 1,
+    "Edo": 1,
+    "Ibadan": 1
+  },
+  "extraction_end": "2026-02-16T01:01:37.802758",
   "output_files": {
-    "csv": "outputs\\jobs_20260211_200009.csv",
-    "json": "outputs\\jobs_20260211_200009.json",
+    "csv": "outputs\\jobs_20260216_010137.csv",
+    "json": "outputs\\jobs_20260216_010137.json",
     "latest_csv": "outputs\\jobs.csv",
     "latest_json": "outputs\\jobs.json",
-    "raw_json": "data\\raw\\jobs_raw_20260211_200009.json",
-    "processed_json": "data\\processed\\jobs_cleaned_20260211_200009.json"
+    "raw_json": "data\\raw\\jobs_raw_20260216_010137.json",
+    "processed_json": "data\\processed\\jobs_cleaned_20260216_010137.json"
   },
   "schema": {
     "job_title": "Job title string",
